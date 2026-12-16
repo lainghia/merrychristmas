@@ -67,49 +67,145 @@ const D={
       "title": "Big Game 2026 – Mật lệnh Vườn Hoa",
       "photo": "",
       "date": "",
-      "note": "Có những ngày chúng ta chẳng nhớ mình đã mệt như thế nào…"
+      "note": "Có những ngày chúng ta chẳng nhớ mình đã mệt như thế nào…",
+      "photos": [
+        "memory0",
+        "memory1",
+        "memory2",
+        "memory3"
+      ],
+      "captions": [
+        "Theo dấu mật thư",
+        "Giải mã vườn hoa",
+        "Cú nhảy về đích",
+        "Bữa trưa dưới tán cây"
+      ]
     },
     {
       "title": "Đông Ấm 2026 – Gửi Nắng Đông",
       "photo": "",
       "date": "",
-      "note": "Chỉ nhớ rằng hôm ấy đã cười rất nhiều."
+      "note": "Chỉ nhớ rằng hôm ấy đã cười rất nhiều.",
+      "photos": [
+        "memory4",
+        "memory5",
+        "memory6",
+        "memory7"
+      ],
+      "captions": [
+        "Gói một chút ấm",
+        "Lên đường thôi!",
+        "Quà đến tay em",
+        "Những mặt trời nhỏ"
+      ]
     },
     {
       "title": "Những buổi tập văn nghệ",
       "photo": "",
       "date": "",
-      "note": "Có những người từng là người lạ…"
+      "note": "Có những người từng là người lạ…",
+      "photos": [
+        "memory8",
+        "memory9",
+        "memory10",
+        "memory11"
+      ],
+      "captions": [
+        "Trước giờ tập",
+        "Một, hai, ba, bốn…",
+        "Hát bên nhau",
+        "Lời chào cuối"
+      ]
     },
     {
       "title": "Những buổi sinh hoạt Đội",
       "photo": "",
       "date": "",
-      "note": "Rồi một ngày lại trở thành những người mà chúng ta luôn mong được gặp."
+      "note": "Rồi một ngày lại trở thành những người mà chúng ta luôn mong được gặp.",
+      "photos": [
+        "memory12",
+        "memory13",
+        "memory14",
+        "memory15"
+      ],
+      "captions": [
+        "Chung một bàn tay",
+        "Cả đội góp ý",
+        "Vòng tròn tiếng cười",
+        "Hẹn mùa đông tới"
+      ]
     },
     {
       "title": "Những chuyến đi tình nguyện",
       "photo": "",
       "date": "",
-      "note": "Có những khoảnh khắc khi ấy tưởng chừng rất bình thường…"
+      "note": "Có những khoảnh khắc khi ấy tưởng chừng rất bình thường…",
+      "photos": [
+        "memory16",
+        "memory17",
+        "memory18",
+        "memory19"
+      ],
+      "captions": [
+        "Chuyến xe sớm",
+        "Qua cầu",
+        "Tô màu sân trường",
+        "Đường về có nhau"
+      ]
     },
     {
       "title": "Những khoảnh khắc hậu trường",
       "photo": "",
       "date": "",
-      "note": "Nhưng sau này lại trở thành những điều mà chúng ta muốn quay về nhất."
+      "note": "Nhưng sau này lại trở thành những điều mà chúng ta muốn quay về nhất.",
+      "photos": [
+        "memory20",
+        "memory21",
+        "memory22",
+        "memory23"
+      ],
+      "captions": [
+        "Sau ống kính",
+        "Từng nét cọ",
+        "Gỡ rối dây đèn",
+        "Sau cánh gà"
+      ]
     },
     {
       "title": "Những lần cùng nhau đi ăn",
       "photo": "",
       "date": "",
-      "note": "Cảm ơn vì thanh xuân này có chúng ta."
+      "note": "Cảm ơn vì thanh xuân này có chúng ta.",
+      "photos": [
+        "memory24",
+        "memory25",
+        "memory26",
+        "memory27"
+      ],
+      "captions": [
+        "Một góc phố quen",
+        "Chờ lẩu sôi",
+        "Cụng ly nào!",
+        "Xiên nướng đêm đông"
+      ]
     },
     {
       "title": "Những bức ảnh đời thường",
       "photo": "",
       "date": "",
-      "note": "Cảm ơn vì thanh xuân này có chúng ta."
+      "note": "Cảm ơn vì thanh xuân này có chúng ta.",
+      "photos": [
+        "memory28",
+        "memory29",
+        "memory30",
+        "memory31"
+      ],
+      "captions": [
+        "Đạp xe ven hồ",
+        "Chung một chiếc ô",
+        "Chạy hạn nộp bài",
+        "Pháo hoa trên phố"
+      ]
     }
   ],
   "talk": [
