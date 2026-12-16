@@ -8,7 +8,7 @@ Chạy tại thư mục gốc bằng `python -m http.server 8000`, sau đó mở
 
 ## Quảng trường
 
-Kéo ngang trên cây hoặc dùng hai phím mũi tên để xoay. Chọn quả châu để chỉnh kích thước, xoay, đổi màu hoặc gỡ. Chạm ngôi sao để thắp đèn, sau đó dùng nút đổi bảng màu hoặc chạm lại ngôi sao để bắn pháo hoa. Mã dựng cây nằm trong spruce.js.
+Kéo ngang trên cây hoặc dùng hai phím mũi tên để xoay. Chọn quả châu để chỉnh kích thước, xoay, đổi màu hoặc gỡ. Chọn Thắp sáng hoặc chạm vào đỉnh cây để ngắm cây ở giữa quảng trường. Khi đó mọi thao tác chỉnh sửa đều khóa. Chọn Quay lại để tiếp tục trang trí, kể cả lúc đèn đang sáng dần. Sau hiệu ứng, có thể chọn Nhận thiệp. Mã dựng cây nằm trong spruce.js.
 
 ## Thay tranh minh họa bằng ảnh của Đội
 
