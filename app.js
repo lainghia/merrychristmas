@@ -14,7 +14,10 @@ function soundUI(){$('#sound').innerHTML=icon('sound');$('#sound').classList.tog
 $('#sound').onclick=()=>{S.sound=!S.sound;if(!S.sound){if(out)out.gain.value=0;track?.pause();voice?.pause()}else{audio();track?.play().catch(()=>{});bell()}soundUI();save()}
 $('#brand').innerHTML=(D.logo?'<img src="'+D.logo+'">':icon('snow'))+'<span>'+D.team+'<small>CHRISTMAS '+D.year+'</small></span>'
 for(let k of ['back','map','bag'])$('#'+k).innerHTML=icon(k)
-$('#back').onclick=()=>go(S.n===5&&!S.fortune?3:S.n-1)
+$('#back').onclick=()=>{
+ if(S.n===7&&stage!=='off')return editTree()
+ go(S.n===5&&!S.fortune?3:S.n-1)
+}
 $('#map').onclick=atlas
 $('#bag').onclick=()=>modal('<small>TRUY TÌM PHÉP MÀU</small><h2>Túi của Bông</h2>'+items.map((k,i)=>btn(icon(k)+labels[i]+(S.found.includes(i)?' ✓':'  ·  Tìm ngay'),'go('+scenes[i]+')','row')).join('')+(S.found.length===5?btn('Vào phòng bí mật','secret()'):'<p>Tìm đủ 5 món để mở căn phòng bí mật.</p>'))
 function collect(i,e){if(S.found.includes(i))return;S.found.push(i);save();bell(400+i*100);let a=e.getBoundingClientRect(),b=$('#bag').getBoundingClientRect();e.animate([{filter:'brightness(3)'},{transform:'translate('+(b.left-a.left)+'px,'+(b.top-a.top)+'px) scale(.2)'}],{duration:600}).onfinish=()=>{e.remove();jump($('#bag'));if(S.found.length===5)$('#bag').click();else say(labels[i]+' · '+S.found.length+'/5 vật phẩm')}}
@@ -239,6 +242,7 @@ function dressTree(canvas,balls,redraw){
   past.push(old);if(past.length>50)past.shift();future=[];historyUI()
  }
  function apply(fn,next=page,id=chosen){
+  if(root.inert)return
   record(clone());fn();chosen=id;beforeEdit=null;refresh(next);persist()
  }
  function refresh(next){
@@ -286,19 +290,19 @@ function dressTree(canvas,balls,redraw){
  function gesture(el,tap,release){
   let start=null,moved=false
   el.onpointerdown=e=>{
-   if(!e.isPrimary||e.button!==0)return
+   if(root.inert||!e.isPrimary||e.button!==0)return
    cancel();moved=false;start=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId)
   }
   el.onpointermove=e=>{
-   if(!start||!el.hasPointerCapture(e.pointerId))return
+   if(root.inert||!start||!el.hasPointerCapture(e.pointerId))return
    if(!ghost&&Math.hypot(e.clientX-start[0],e.clientY-start[1])>6){
     moved=true;ghost=el.querySelector('img').cloneNode();ghost.className='dragCharm';ghost.style.transform='translate(-50%,-50%)';document.body.append(ghost)
    }
    if(ghost){ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px'}
   }
-  el.onpointerup=e=>{if(!start)return;start=null;cancel();if(moved)release(e.clientX,e.clientY)}
+  el.onpointerup=e=>{if(!start)return;start=null;cancel();if(moved&&!root.inert)release(e.clientX,e.clientY)}
   el.onpointercancel=()=>{start=null;cancel()}
-  el.onclick=e=>{if(!moved||!e.detail)tap();moved=false}
+  el.onclick=e=>{if(!root.inert&&(!moved||!e.detail))tap();moved=false}
  }
  buttons.forEach((b,k)=>gesture(b,()=>selectTool(tool===k?-1:k),(x,y)=>add({k},x,y)))
  panels.forEach(b=>b.onclick=()=>mode(b.dataset.page))
@@ -306,7 +310,7 @@ function dressTree(canvas,balls,redraw){
  all('[data-present]').forEach((b,i)=>b.onclick=()=>apply(()=>state.gifts[i]=!state.gifts[i]))
  all('[data-prop]').forEach(s=>{
   s.oninput=()=>{
-   if(chosen<0)return
+   if(root.inert||chosen<0)return
    beforeEdit||=clone()
    const p=state.items[chosen];p[s.dataset.prop]=Number(s.value);styleItem(nodes[chosen].el,p)
   }
@@ -323,7 +327,7 @@ function dressTree(canvas,balls,redraw){
  get('.clearTree').onclick=()=>apply(()=>{state={...base(),leaves:state.leaves,top:3,rows:0,gifts:[false,false,false],items:[]}},'shelf',-1)
  get('.defaults').onclick=()=>apply(()=>{state={...base(),items:factory()}},'settings',-1)
  function rewind(from,to){
-  if(!from.length)return
+  if(root.inert||!from.length)return
   to.push(clone());state=from.pop();chosen=-1;beforeEdit=null;refresh(page==='adjust'?'shelf':page);persist()
  }
  get('.undo').onclick=()=>rewind(past,future)
@@ -336,7 +340,7 @@ function dressTree(canvas,balls,redraw){
   const url=URL.createObjectURL(file)
   try{
    const image=new Image();image.src=url;await image.decode()
-   if(!canvas.isConnected)return
+   if(!canvas.isConnected||root.inert)return
    const c=document.createElement('canvas');c.width=c.height=256
    let size=Math.min(image.naturalWidth,image.naturalHeight)
    c.getContext('2d').drawImage(image,(image.naturalWidth-size)/2,(image.naturalHeight-size)/2,size,size,0,0,256,256)
@@ -348,20 +352,48 @@ function dressTree(canvas,balls,redraw){
  }
  refresh('shelf')
  return {project,cancel,get angle(){return angle},get config(){return state},
-  tap(e){if(tool>=0)add({k:tool},e.clientX,e.clientY);else{chosen=-1;mode('shelf')}},
-  palette(){apply(()=>{state.theme=(state.theme+1)%3;state.rows||=5});bell(440);return ['Nắng vàng','Băng xanh','Kẹo ngọt'][state.theme]}}
+  tap(e){if(tool>=0)add({k:tool},e.clientX,e.clientY);else{chosen=-1;mode('shelf')}}}
 }
-let fir=null,stage='off',showId=0
+let fir=null,stage='off',showId=0,editorScroll=0
 function square(){
- stage='off'
+ stage='off';editorScroll=0
  main.innerHTML='<section class="plaza">'+wardrobe()+'<div class="treeStage"><canvas tabindex="0" aria-label="Cây thông. Kéo ngang hoặc dùng phím mũi tên để xoay, chọn đồ trang trí để chỉnh sửa."></canvas><button id="topStar" aria-label="Thắp sáng cây thông" onclick="ignite()"><svg viewBox="0 0 100 100"><path d="M50 3L63 34 98 38 71 61 80 95 50 76 20 95 29 61 2 38 37 34Z" fill="#ffd063"/><path fill="#fff4ba" d="M50 3V51L37 34ZM98 38L50 51 63 34ZM80 95L50 51 71 61ZM20 95L50 51 50 76ZM2 38L50 51 29 61Z"/></svg></button><div class="under">'+pic('g1')+pic('g0')+pic('g2')+'</div></div><div class="treeControls"><h2>Cây thông của bạn</h2><div class="treeActions"><button class="palette" onclick="fir.rotate()">Xoay cây</button><button class="primary" onclick="ignite()">Thắp sáng ✦</button></div></div></section>'
  fir=growFir($('.treeStage canvas'))
+ if(S.treeLit){showTree(true,false);celebrate(false)}
+}
+function showTree(viewing,animate=true){
+ const tree=$('.treeStage'),plaza=$('.plaza')
+ const before=animate&&!reduced?tree.getBoundingClientRect():null
+ if(viewing)editorScroll=main.scrollTop
+ stage=viewing?'rising':'off'
+ S.treeLit=viewing
+ fir.lock(viewing)
+ $('.studio').inert=viewing
+ document.body.classList.toggle('glowing',viewing)
+ document.body.classList.remove('litTree')
+ plaza.role=viewing?'img':'group'
+ plaza.ariaLabel=viewing?'Cây thông Giáng sinh của bạn':'Trang trí cây thông'
+ main.scrollTop=viewing?0:editorScroll
+ if(before){
+  const after=tree.getBoundingClientRect()
+  const dx=before.left-after.left,dy=before.top-after.top
+  tree.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+before.width/after.width+')'},{transform:'none'}],
+   {duration:530,easing:'cubic-bezier(.22,.8,.23,1)'})
+ }
+ save()
+}
+function editTree(){
+ cancelAnimationFrame(showId)
+ timers.forEach(clearTimeout);timers=[]
+ voice?.pause();lit=false;parts.length=0
+ extras.innerHTML=''
+ fir.level=0;showTree(false)
+ $('.treeControls .primary').focus({preventScroll:true})
 }
 function ignite(){
- if(stage==='lit'){bell(554);burst(W*.5,H*.25,2);santa();return}
- if(stage!=='off')return
- stage='rising';bell();document.body.classList.add('glowing')
- $('.treeControls').innerHTML='<h2>Ánh sáng đang lên…</h2>'+btn('Bỏ qua hiệu ứng','celebrate()','link')
+ if(stage!=='off'||S.n!==7)return
+ showTree(true);bell()
+ $('#back').focus({preventScroll:true})
  const start=performance.now()
  function light(t){
   if(stage!=='rising'||!fir||S.n!==7)return
@@ -372,14 +404,11 @@ function ignite(){
  if(reduced)celebrate()
  else{showId=requestAnimationFrame(light);[392,494,587,659,784,988,1175].forEach((f,i)=>later(()=>tone(f,1,.06),i*465))}
 }
-function celebrate(){
- if(!fir||stage==='lit')return
+function celebrate(playVoice=true){
+ if(!fir||stage!=='rising'||S.n!==7)return
  cancelAnimationFrame(showId);stage='lit';fir.level=1;lit=true;document.body.classList.add('litTree')
- $('#topStar').ariaLabel='Bắn pháo hoa hình sao'
- $('.treeControls').innerHTML='<h2>Merry Christmas · '+D.year+'</h2><div class="treeActions">'+btn('Đổi màu đèn','changeLights()','palette')+btn('Nhận thiệp →','treeMessage()')+'</div>'
- if(D.voice&&S.sound){voice=new Audio(D.voice);voice.play().catch(()=>{})}
+ if(playVoice&&D.voice&&S.sound){voice=new Audio(D.voice);voice.play().catch(()=>{})}
 }
-function changeLights(){fir.palette();burst(W*.73,H*.3,2)}
 function treeMessage(){
  modal('<small>ĐẠI GIA ĐÌNH '+D.team+'</small><h2>Một mùa đông có nhau</h2><p>Có thể chúng ta không cùng lớn lên…<br>Nhưng thật may mắn vì đã cùng nhau đi qua một phần thanh xuân.</p><p>Chúc cho những ngày tháng sau này, dù có đi đâu, làm gì, chúng ta vẫn luôn nhớ đến nhau bằng những điều thật đẹp.</p><i>Together, We Make Winter Warmer.</i><br>'+btn('Mở thiệp của mình','go(8)'))
 }
@@ -407,7 +436,7 @@ function santa(){if($('.sleigh'))return;extras.insertAdjacentHTML('beforeend',pi
 document.addEventListener('pointerdown',e=>{snooze();audio();for(let i=0;i<7;i++)spark(e.clientX,e.clientY,rand()*4-2,rand()*4-2,'#ffdb86',20)
  if(!pop.open&&!e.target.closest('button,article,.paper,textarea,form,canvas')&&[1,7,8].includes(S.n)){
  if(e.clientY<H*.66)burst(e.clientX,e.clientY)
- else if(++taps%4===0&&!$('.t1'))extras.insertAdjacentHTML('beforeend',btn(pic('toy1'),'toy(1,this)','toy t1'))}
+ else if(!(S.n===7&&stage!=='off')&&++taps%4===0&&!$('.t1'))extras.insertAdjacentHTML('beforeend',btn(pic('toy1'),'toy(1,this)','toy t1'))}
 },true)
 document.addEventListener('keydown',audio)
 document.onpointermove=e=>{if(reduced||e.pointerType==='touch')return;spark(e.clientX,e.clientY,rand()-.5,1,'#ffe392',17,1.6);if(S.n===1)world.style.transform='scale(1.025) translate('+(W/2-e.clientX)*.012+'px,'+(H/2-e.clientY)*.012+'px)'}

@@ -114,7 +114,7 @@ function growFir(canvas,memory=false){
   requestAnimationFrame(tick)
  }
  function touch(e){dressing?.tap(e)}
- canvas.onpointerdown=e=>{if(!e.isPrimary)return;canvas.setPointerCapture(e.pointerId);speed=0;drag={x:e.clientX,start:e.clientX,y:e.clientY,moved:false};speed=0}
+ canvas.onpointerdown=e=>{if(!e.isPrimary||canvas.parentElement.inert)return;canvas.setPointerCapture(e.pointerId);speed=0;drag={x:e.clientX,start:e.clientX,y:e.clientY,moved:false}}
  canvas.onpointermove=e=>{
   if(!drag||!e.isPrimary)return
   let dx=e.clientX-drag.x
@@ -124,7 +124,16 @@ function growFir(canvas,memory=false){
  }
  canvas.onpointerup=e=>{if(drag&&e.isPrimary){if(!drag.moved)touch(e);drag=null}}
  canvas.onpointercancel=()=>{drag=null;speed=0}
- canvas.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();angle+=e.key==='ArrowLeft'?-.25:.25;dirty=true}}
+ canvas.onkeydown=e=>{if(!canvas.parentElement.inert&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();angle+=e.key==='ArrowLeft'?-.25:.25;dirty=true}}
  draw(0);requestAnimationFrame(tick)
- return {set level(v){progress=v;dirty=true},palette(){return dressing?.palette()},rotate(){angle+=Math.PI/5;dirty=true},stop(){alive=false;dressing?.cancel()}}
+ return {
+  set level(v){progress=v;dirty=true},
+  lock(viewing){
+   canvas.parentElement.inert=viewing
+   drag=null;speed=0;dressing?.cancel()
+   if(dressing)S.treeAngle=angle
+  },
+  rotate(){if(!canvas.parentElement.inert){angle+=Math.PI/5;dirty=true}},
+  stop(){alive=false;dressing?.cancel()}
+ }
 }

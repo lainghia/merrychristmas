@@ -290,3 +290,21 @@ dialog.journal{width:min(96vw,840px);max-height:92vh;max-height:92dvh;padding:26
  .toolbar,.modes{padding:0!important}
  .s7 .treeActions button{font-size:13px;padding:6px 10px}
 }
+
+/* Giữ nguyên cây trong lúc chuyển từ bàn trang trí sang màn thắp sáng. */
+#treeCard,.s7.glowing :is(.studio,.treeControls,#brand,#map,#bag,#bong,aside,.toy){display:none}
+.s7.glowing nav{width:100%}
+.s7.glowing #back,.s7.litTree #treeCard{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:28px;padding:0 15px;font:700 15px Body;white-space:nowrap}
+.s7.glowing #back{margin-right:auto}
+.s7.glowing #back:after{content:"Quay lại"}
+.s7.glowing #back svg{width:18px}
+.s7.litTree #treeCard{background:#811829e6;color:#fff2cb;animation:enter .5s both}
+.s7.glowing main{padding:calc(var(--top) + 58px) 6px var(--low);overflow:hidden}
+.s7.glowing .plaza{display:flex;flex-direction:column;align-items:center;width:100%}
+.s7 .treeStage{transform-origin:top left}
+.s7.glowing .treeStage{width:min(100%,calc((100dvh - var(--top) - var(--low) - 72px)*.78947),940px);min-width:0}
+.s7.glowing .treeStage,.s7.glowing .treeStage *{pointer-events:none}
+.s7.glowing .hanging.editing{background:none;outline:none;border-radius:0}
+@media(max-width:350px){
+ .s7.glowing #back,.s7.litTree #treeCard{font-size:13px;padding:0 9px;gap:4px}
+}
