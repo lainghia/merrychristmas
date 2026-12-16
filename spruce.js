@@ -52,9 +52,9 @@ function growFir(canvas,memory=false){
   }ribbons.push(row)
  }
  const themes=[['#ffb541','#ffdb79','#fff6be'],['#9cfdf3','#6699ff','#fffaff'],['#ff4c79','#ffc960','#ab82ff','#59efbf']]
- const paints=[['#ff8d7e','#ce142d','#51041c'],['#fff2ba','#f6ab2c','#934212'],['#adf6ed','#19a79a','#074456'],['#fffaff','#cddcf3','#535d80'],['#ffcfe6','#da598d','#812650']]
- const dressing=memory?null:dressTree(canvas)
- let angle=dressing?.angle||0,speed=0,theme=0,progress=0,visible=[],drag=null,lastTick=0,dirty=true,alive=true
+ let dirtyFlag=true
+ const dressing=memory?null:dressTree(canvas,balls,()=>{dirtyFlag=true})
+ let angle=dressing?.angle||0,speed=0,theme=0,progress=0,drag=null,lastTick=0,dirty=true,alive=true
  function project(p){let a=p.a+angle,z=Math.cos(a);p.x=300+Math.sin(a)*p.r;p.z=z;p.Y=p.y+z*p.r*.109}
  const halo=(x,y,r,color)=>{
   let g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,color+'00');point(ctx,x,y,r,g)
@@ -77,60 +77,43 @@ function growFir(canvas,memory=false){
  }
  function draw(time){
   if(angle!==cachedAngle){paintBranches(foliage);cachedAngle=angle}
-  ctx.clearRect(0,0,600,760);ctx.drawImage(layer,0,0,600,760)
+  ctx.clearRect(0,0,600,760)
+  ctx.save()
+  ctx.filter=['none','hue-rotate(48deg) brightness(1.17)','grayscale(.92) brightness(1.92)','hue-rotate(178deg) brightness(1.52) saturate(1.8)'][dressing?.config.leaves||0]
+  ctx.drawImage(layer,0,0,600,760);ctx.restore()
+  const cfg=dressing?.config||{theme:0,leaves:0,rows:7}
+  theme=cfg.theme
   for(let row of ribbons){
+   const index=ribbons.indexOf(row)
+   const enabled=cfg.rows===1?index===3:cfg.rows>1&&Array.from({length:cfg.rows},(_,i)=>Math.round(i*6/(cfg.rows-1))).includes(index)
+   row.forEach(p=>p.enabled=enabled)
+   if(!enabled)continue
    ctx.beginPath()
    for(let p of row){project(p);if(p.z<.02)ctx.moveTo(p.x,p.Y);else ctx.lineTo(p.x,p.Y)}
    ctx.strokeStyle='#794621';ctx.lineWidth=3;ctx.stroke();ctx.strokeStyle='#ffe39c';ctx.lineWidth=1.25;ctx.stroke()
   }
   for(let p of lights){
-   if(p.z<.03)continue
+   if(!p.enabled||p.z<.03)continue
    let color=themes[theme][Math.floor(p.phase*12)%themes[theme].length]
    let on=progress>0&&(p.Y>680-progress*690)
    if(on){
     let b=reduced?1:.84+.16*Math.cos(time/340+p.phase)
     ctx.globalCompositeOperation='lighter';ctx.globalAlpha=b*.54;halo(p.x,p.Y,17*b,color);ctx.globalAlpha=1
     point(ctx,p.x,p.Y,4.1,color);point(ctx,p.x,p.Y,2.6,'#fffce8');ctx.globalCompositeOperation='source-over'
-   }else point(ctx,p.x,p.Y,3.2,'#f5d276')
+   }else point(ctx,p.x,p.Y,3.8,color)
   }
   if(dressing&&angle!==dressing.angle)dressing.project(angle)
-  if(memory)return
-  visible=[]
-  for(let p of balls){project(p);if(p.z>=.22)visible.push(p)}
-  visible.sort((a,b)=>a.z-b.z)
-  for(let p of visible){
-   let elapsed=time-p.hit,wave=elapsed<1450&&!reduced?Math.sin(elapsed/61)*Math.exp(-elapsed/420):0
-   let r=p.size*(.78+.24*p.z)*(1+.32*Math.abs(wave)),x=p.x+wave*21,y=p.Y
-   let [light,base,shade]=paints[p.color]
-   if(elapsed<600)halo(x,y,r*2.9,light)
-   stroke(ctx,p.x,p.Y-r-15,x,y,'#ffe3a5',1.7)
-   ctx.fillStyle='#d8a24e';ctx.fillRect(x-r*.28,y-r-4,r*.56,7)
-   let g=ctx.createRadialGradient(x-r*.4,y-r*.5,1,x,y,r)
-   g.addColorStop(0,light);g.addColorStop(.52,base);g.addColorStop(.9,shade);g.addColorStop(1,base)
-   point(ctx,x,y,r,g);point(ctx,x-r*.34,y-r*.46,r*.19,'#ffffffec')
-   ctx.beginPath();ctx.arc(x,y,r*.78,.27,1.26);ctx.strokeStyle=light;ctx.lineWidth=1.3;ctx.stroke()
-  }
  }
  function tick(t){
   if(!alive||!canvas.isConnected)return
-  if(!pop.open&&t-lastTick>29&&(dirty||Math.abs(speed)>.0005||(!reduced&&progress>0))){
+  if(!pop.open&&t-lastTick>29&&(dirtyFlag||dirty||Math.abs(speed)>.0005||(!reduced&&progress>0))){
    if(!drag){if(Math.abs(speed)>.0005){angle+=speed;speed*=.91}else speed=0}
    if(dressing&&!drag&&Math.abs(speed)<=.0005&&angle!==S.treeAngle){S.treeAngle=angle;save()}
-   draw(t);lastTick=t;dirty=!reduced&&visible.some(p=>t-p.hit<1500)
+   draw(t);lastTick=t;dirty=false;dirtyFlag=false
   }
   requestAnimationFrame(tick)
  }
- function touch(e){
-  if(dressing?.tap(e))return
-  let rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)*600/rect.width,y=(e.clientY-rect.top)*760/rect.height
-  let near=visible.map(p=>[Math.hypot(p.x-x,p.Y-y),p]).sort((a,b)=>a[0]-b[0])[0]
-  if(near&&near[0]<Math.max(32,22*600/rect.width)){
-   let p=near[1];p.hit=performance.now();p.color=(p.color+1)%5
-   tone([523,587,659,784,880,1046,1175][Math.min(6,Math.floor((700-p.Y)/90))],1.35,.13)
-  }else{speed=reduced?0:(x<300?-.035:.035);rustle(.1)}
-  for(let i=0;i<32;i++)spark(e.clientX,e.clientY,rand()*6-3,rand()*6-4,'#ffe591',40,2)
-  dirty=true
- }
+ function touch(e){dressing?.tap(e)}
  canvas.onpointerdown=e=>{if(!e.isPrimary)return;canvas.setPointerCapture(e.pointerId);speed=0;drag={x:e.clientX,start:e.clientX,y:e.clientY,moved:false};speed=0}
  canvas.onpointermove=e=>{
   if(!drag||!e.isPrimary)return
@@ -143,5 +126,5 @@ function growFir(canvas,memory=false){
  canvas.onpointercancel=()=>{drag=null;speed=0}
  canvas.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();angle+=e.key==='ArrowLeft'?-.25:.25;dirty=true}}
  draw(0);requestAnimationFrame(tick)
- return {set level(v){progress=v;dirty=true},palette(){theme=(theme+1)%themes.length;dirty=true;bell(440);return ['Nắng vàng','Băng xanh','Kẹo ngọt'][theme]},stop(){alive=false;dressing?.cancel()}}
+ return {set level(v){progress=v;dirty=true},palette(){return dressing?.palette()},rotate(){angle+=Math.PI/5;dirty=true},stop(){alive=false;dressing?.cancel()}}
 }

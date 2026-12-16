@@ -8,7 +8,7 @@ Chạy tại thư mục gốc bằng `python -m http.server 8000`, sau đó mở
 
 ## Quảng trường
 
-Kéo ngang trên cây hoặc dùng hai phím mũi tên để xoay. Chạm vào quả châu để đổi màu và nghe một nốt nhạc. Chạm ngôi sao để thắp đèn, sau đó dùng nút đổi bảng màu hoặc chạm lại ngôi sao để bắn pháo hoa. Mã dựng cây nằm trong spruce.js.
+Kéo ngang trên cây hoặc dùng hai phím mũi tên để xoay. Chọn quả châu để chỉnh kích thước, xoay, đổi màu hoặc gỡ. Chạm ngôi sao để thắp đèn, sau đó dùng nút đổi bảng màu hoặc chạm lại ngôi sao để bắn pháo hoa. Mã dựng cây nằm trong spruce.js.
 
 ## Thay tranh minh họa bằng ảnh của Đội
 
@@ -19,4 +19,5 @@ Mỗi mục trong D.memories của data.js có danh sách photos và captions th
 
 Ở cây ký ức, chọn quả châu để mở album. Nhãn chuyển màu xanh khi đã xem. Thứ tự tám vị trí tương ứng với thứ tự memories trong data.js.
 
-Ở quảng trường, kéo đồ trang trí từ khay ra cành hoặc chọn một món rồi chạm vào vị trí muốn treo. Chạm vào món đã treo để gỡ, dùng mũi tên cong để hoàn tác hoặc thùng rác để dọn cây. Mỗi trình duyệt lưu cây riêng trong localStorage. Chơi lại từ đầu sẽ xóa cả cây và tiến trình.
+Ở quảng trường, kéo đồ trang trí từ khay ra cành hoặc chọn một món rồi chạm vào vị trí muốn treo. Chạm vào món đã treo để chỉnh, kéo đến chỗ mới hoặc chọn Gỡ món. Dùng hai mũi tên để hoàn tác và làm lại. Cây trống gỡ toàn bộ trang trí. Trong Cây & đèn có thể bật lại mẫu ban đầu, đổi màu lá, đỉnh cây, số dây, màu đèn và từng hộp quà. Mỗi trình duyệt lưu cây riêng trong localStorage. Chơi lại từ đầu sẽ xóa cả cây và tiến trình.
+Ảnh người xem tự treo được thu nhỏ và lưu trên trình duyệt, không gửi lên máy chủ.
