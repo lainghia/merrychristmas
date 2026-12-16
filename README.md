@@ -14,3 +14,9 @@ Kéo ngang trên cây hoặc dùng hai phím mũi tên để xoay. Chạm vào q
 
 Mỗi mục trong D.memories của data.js có danh sách photos và captions theo cùng thứ tự. Có thể thay các tệp images/memory0.webp đến images/memory31.webp bằng ảnh đã được đồng ý sử dụng. Hoặc thêm tệp mới và dùng đường dẫn tương đối như images/memories/biggame-01.jpg trong photos. Để photo trống nếu không cần ảnh bìa bổ sung. Từng mục mặc định có bốn tranh minh họa. Chọn ảnh để xem trọn khung rồi vuốt, dùng nút mũi tên hoặc bàn phím để lật ảnh.
 
+
+## Hái kỷ niệm và trang trí cây
+
+Ở cây ký ức, chọn quả châu để mở album. Nhãn chuyển màu xanh khi đã xem. Thứ tự tám vị trí tương ứng với thứ tự memories trong data.js.
+
+Ở quảng trường, kéo đồ trang trí từ khay ra cành hoặc chọn một món rồi chạm vào vị trí muốn treo. Chạm vào món đã treo để gỡ, dùng mũi tên cong để hoàn tác hoặc thùng rác để dọn cây. Mỗi trình duyệt lưu cây riêng trong localStorage. Chơi lại từ đầu sẽ xóa cả cây và tiến trình.

@@ -1,5 +1,5 @@
 // Project cylindrical coordinates onto a 600 × 760 stage. Cache only individual twigs.
-function growFir(canvas){
+function growFir(canvas,memory=false){
  const ctx=canvas.getContext('2d'),tau=2*Math.PI
  const density=Math.min(2,Math.max(1,innerWidth/980))
  canvas.width=Math.round(600*density);canvas.height=Math.round(760*density)
@@ -41,7 +41,7 @@ function growFir(canvas){
   for(let j=0;j<count;j++)branches.push({a:tau*j/count+k*2.4+random()*.12,y:73+t*482+random()*15,r:radius(t)*((.90+random()*.18)+(.082*Math.sin(k*1.47))),t,card:twigs[j%6],dy:random()*24})
  }
  for(let k=0;k<8;k++){
-  let n=5+k*2,t=(k+.82)/8.2
+  let n=3+k,t=(k+.82)/8.2
   for(let i=0;i<n;i++)balls.push({a:i*tau/n+k*2.37,y:87+t*580+random()*30-12,r:radius(t)*.98,size:10+random()*6+4*t,color:Math.floor(random()*5),hit:-Infinity})
  }
  for(let k=0;k<7;k++){
@@ -53,7 +53,8 @@ function growFir(canvas){
  }
  const themes=[['#ffb541','#ffdb79','#fff6be'],['#9cfdf3','#6699ff','#fffaff'],['#ff4c79','#ffc960','#ab82ff','#59efbf']]
  const paints=[['#ff8d7e','#ce142d','#51041c'],['#fff2ba','#f6ab2c','#934212'],['#adf6ed','#19a79a','#074456'],['#fffaff','#cddcf3','#535d80'],['#ffcfe6','#da598d','#812650']]
- let angle=0,speed=0,theme=0,progress=0,visible=[],drag=null,lastTick=0,dirty=true,alive=true
+ const dressing=memory?null:dressTree(canvas)
+ let angle=dressing?.angle||0,speed=0,theme=0,progress=0,visible=[],drag=null,lastTick=0,dirty=true,alive=true
  function project(p){let a=p.a+angle,z=Math.cos(a);p.x=300+Math.sin(a)*p.r;p.z=z;p.Y=p.y+z*p.r*.109}
  const halo=(x,y,r,color)=>{
   let g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,color+'00');point(ctx,x,y,r,g)
@@ -92,6 +93,8 @@ function growFir(canvas){
     point(ctx,p.x,p.Y,4.1,color);point(ctx,p.x,p.Y,2.6,'#fffce8');ctx.globalCompositeOperation='source-over'
    }else point(ctx,p.x,p.Y,3.2,'#f5d276')
   }
+  if(dressing&&angle!==dressing.angle)dressing.project(angle)
+  if(memory)return
   visible=[]
   for(let p of balls){project(p);if(p.z>=.22)visible.push(p)}
   visible.sort((a,b)=>a.z-b.z)
@@ -110,13 +113,15 @@ function growFir(canvas){
  }
  function tick(t){
   if(!alive||!canvas.isConnected)return
-  if(t-lastTick>29&&(dirty||Math.abs(speed)>.0005||(!reduced&&progress>0))){
+  if(!pop.open&&t-lastTick>29&&(dirty||Math.abs(speed)>.0005||(!reduced&&progress>0))){
    if(!drag){if(Math.abs(speed)>.0005){angle+=speed;speed*=.91}else speed=0}
+   if(dressing&&!drag&&Math.abs(speed)<=.0005&&angle!==S.treeAngle){S.treeAngle=angle;save()}
    draw(t);lastTick=t;dirty=!reduced&&visible.some(p=>t-p.hit<1500)
   }
   requestAnimationFrame(tick)
  }
  function touch(e){
+  if(dressing?.tap(e))return
   let rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)*600/rect.width,y=(e.clientY-rect.top)*760/rect.height
   let near=visible.map(p=>[Math.hypot(p.x-x,p.Y-y),p]).sort((a,b)=>a[0]-b[0])[0]
   if(near&&near[0]<Math.max(32,22*600/rect.width)){
@@ -126,7 +131,7 @@ function growFir(canvas){
   for(let i=0;i<32;i++)spark(e.clientX,e.clientY,rand()*6-3,rand()*6-4,'#ffe591',40,2)
   dirty=true
  }
- canvas.onpointerdown=e=>{if(!e.isPrimary)return;canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,start:e.clientX,y:e.clientY,moved:false};speed=0}
+ canvas.onpointerdown=e=>{if(!e.isPrimary)return;canvas.setPointerCapture(e.pointerId);speed=0;drag={x:e.clientX,start:e.clientX,y:e.clientY,moved:false};speed=0}
  canvas.onpointermove=e=>{
   if(!drag||!e.isPrimary)return
   let dx=e.clientX-drag.x
@@ -138,5 +143,5 @@ function growFir(canvas){
  canvas.onpointercancel=()=>{drag=null;speed=0}
  canvas.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();angle+=e.key==='ArrowLeft'?-.25:.25;dirty=true}}
  draw(0);requestAnimationFrame(tick)
- return {set level(v){progress=v;dirty=true},palette(){theme=(theme+1)%themes.length;dirty=true;bell(440);return ['Nắng vàng','Băng xanh','Kẹo ngọt'][theme]},stop(){alive=false}}
+ return {set level(v){progress=v;dirty=true},palette(){theme=(theme+1)%themes.length;dirty=true;bell(440);return ['Nắng vàng','Băng xanh','Kẹo ngọt'][theme]},stop(){alive=false;dressing?.cancel()}}
 }
