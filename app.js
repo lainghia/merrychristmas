@@ -153,79 +153,208 @@ const charmsArt=[
  ['Trái tim','<path fill="url(#ruby)" d="M32 58C-22 22 14 -8 32 15C52 -8 86 22 32 58Z"/><path d="M12 24Q12 16 20 15" fill="none" stroke="#fff0da" stroke-width="4" stroke-linecap="round"/>'],
  ['Sao vàng','<path fill="url(#gold)" d="M32 2L41 21 62 24 46 39 50 60 32 49 13 60 17 39 2 24 23 21Z"/><path fill="#fff8c5" d="M32 2V33L23 21M62 24L32 33 41 21M50 60L32 33 46 39M13 60L32 33 32 49M2 24L32 33 17 39"/>']
 ].map(([label,art])=>[label,'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 64 64"><defs><linearGradient id="gold"><stop stop-color="#b05a12"/><stop offset=".33" stop-color="#fff6ab"/><stop offset=".7" stop-color="#ffb025"/><stop offset="1" stop-color="#d67516"/></linearGradient><radialGradient id="ruby" cx=".35" cy=".28" r=".8"><stop stop-color="#ff786a"/><stop offset=".5" stop-color="#e72136"/><stop offset="1" stop-color="#880423"/></radialGradient></defs><g stroke="#ffe9a8" stroke-width="1.25" stroke-linejoin="round">'+art+'</g></svg>')])
-function wardrobe(){
- return '<div class="wardrobe"><small>TRANG TRÍ CÂY</small><div class="toys">'+charmsArt.map(([name,url],i)=>'<button title="'+name+'" aria-label="'+name+'" aria-pressed="false" data-kind="'+i+'"><img draggable="false" alt="" src="'+url+'"></button>').join('')+'</div><div class="edits"><button aria-label="Hoàn tác" title="Hoàn tác" class="undo">↶</button><button class="clearTree" aria-label="Gỡ tất cả" title="Gỡ tất cả"><svg viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></button></div><div class="directions" aria-live="polite"></div></div>'
+const glassTones=['#de1832','#ffb838','#188b8e','#b9d9fc','#ec6090']
+charmsArt.push(['Quả châu',bauble(0)],['Bánh gừng',img('toy4')],['Người tuyết',img('toy1')],['Bông',img('bong')],['Quà xanh',img('g1')],['Quà đỏ',img('g0')])
+function bauble(i){
+ return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="110" height="110" viewBox="0 0 100 100"><defs><radialGradient id="g" cx=".33" cy=".29" r=".74"><stop stop-color="#fff9ca"/><stop offset=".4" stop-color="'+glassTones[i]+'"/><stop offset=".76" stop-color="'+glassTones[i]+'"/><stop offset="1" stop-color="#45152e"/></radialGradient></defs><rect x="39" y="2" width="22" height="19" rx="3" fill="#ffd476"/><circle cx="50" cy="54" r="42" fill="url(#g)" stroke="#ffe5a8" stroke-width="2"/><path d="M10 50Q50 80 90 50M12 57Q50 87 88 57" stroke="#ffedb2" fill="none" stroke-width="3"/><ellipse cx="32" cy="34" rx="10" ry="6" transform="rotate(-42 32 34)" fill="white" opacity=".85"/></svg>')
 }
-function dressTree(canvas){
- let root=canvas.parentElement,owner=canvas.closest('.plaza'),selected=-1,held=null,ghost=null,history=[],angle=S.treeAngle||0,rendered=[],dragged=false
- let objects=S.decorations||[]
- const buttons=Array.from(owner.querySelectorAll('[data-kind]')),undo=owner.querySelector('.undo'),clear=owner.querySelector('.clearTree'),tip=owner.querySelector('.directions')
- function choose(k){
-  selected=k
-  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===k?'true':'false'))
-  tip.textContent=k<0?'Kéo đồ lên cây hoặc chọn rồi chạm để treo.':charmsArt[k][0]+' · Chạm vào cành để treo'
+function wardrobe(){
+ return `<div class="studio">
+ <div class="modes"><button data-page="shelf">Đồ treo</button><button data-page="settings">Cây & đèn</button><button data-page="adjust">Chỉnh món</button></div>
+ <div class="drawer shelf"><div class="rack">${charmsArt.map(([name,url],k)=>'<button aria-pressed="false" title="'+name+'" aria-label="'+name+'" data-kind="'+k+'"><img alt="" draggable="false" src="'+url+'"></button>').join('')}</div>
+ <button class="import">＋ Treo ảnh của mình</button><input hidden type="file" accept="image/jpeg,image/png,image/webp" class="localPhoto"></div>
+ <div class="drawer settings" hidden>
+ <label>Màu lá<select data-opt="leaves"><option value="0">Xanh thông</option><option value="1">Xanh băng</option><option value="2">Phủ bạc</option><option value="3">Hồng phấn</option></select></label>
+ <label>Đỉnh cây<select data-opt="top"><option value="0">Sao vàng</option><option value="1">Nơ nhung</option><option value="2">Bông tuyết</option><option value="3">Để trống</option></select></label>
+ <label>Dây đèn<select data-opt="rows">${[0,1,2,3,4,5,6,7].map(n=>'<option value="'+n+'">'+(n?n+' dây':'Không treo')+'</option>').join('')}</select></label>
+ <label>Màu đèn<select data-opt="theme"><option value="0">Nắng vàng</option><option value="1">Băng xanh</option><option value="2">Kẹo ngọt</option></select></label>
+ <div class="presents">Quà dưới gốc ${['Xanh','Đỏ','Vàng'].map((name,i)=>'<button aria-label="Quà '+name+'" data-present="'+i+'">'+pic(['g1','g0','g2'][i])+'</button>').join('')}</div>
+ <button class="defaults">Khôi phục mẫu ban đầu</button></div>
+ <div class="drawer adjust" hidden>
+ <div class="focusName"></div>
+ <label>Cỡ<input type="range" aria-label="Kích thước" min="4" max="24" data-prop="size"></label>
+ <label>Xoay<input type="range" aria-label="Góc xoay" min="-180" max="180" step="5" data-prop="tilt"></label>
+ <label>Màu<input type="range" aria-label="Đổi màu" min="0" max="360" step="5" data-prop="hue"></label>
+ <div class="itemOps"><button class="copyItem">Nhân đôi</button><button class="removeItem">Gỡ món</button></div>
+ </div>
+ <div class="toolbar"><button class="undo" aria-label="Hoàn tác" title="Hoàn tác">↶</button><button class="redo" aria-label="Làm lại" title="Làm lại">↷</button><button class="clearTree">Cây trống</button></div>
+ <div class="directions" aria-live="polite"></div></div>`
+}
+function dressTree(canvas,balls,redraw){
+ const root=canvas.parentElement,owner=canvas.closest('.plaza'),get=q=>owner.querySelector(q),all=q=>Array.from(owner.querySelectorAll(q))
+ const tip=get('.directions'),buttons=all('[data-kind]'),panels=all('[data-page]'),star=get('#topStar'),starArt=star.innerHTML
+ const base=()=>({leaves:0,top:0,theme:0,rows:7,gifts:[true,true,true]})
+ const factory=()=>balls.map(p=>({k:6,a:p.a,r:p.r,y:p.y,z:0,size:Math.round(p.size/3),tone:p.color}))
+ let state=S.studio||{...base(),items:[...factory(),...(S.decorations||[])]}
+ let angle=S.treeAngle||0,chosen=-1,tool=-1,ghost=null,nodes=[],page='shelf',beforeEdit=null
+ let past=[],future=[]
+ const art=p=>p.src||((p.k===6)?bauble(p.tone||0):charmsArt[p.k][1])
+ const title=p=>p.src?'Ảnh của mình':charmsArt[p.k][0]
+ const clone=()=>({...state,items:state.items.map(p=>({...p})),gifts:[...state.gifts]})
+ function persist(){
+  S.studio=state;S.treeAngle=angle;delete S.decorations
+  try{localStorage.setItem(key,JSON.stringify(S))}catch{tip.textContent='Bộ nhớ đầy. Cây này chỉ giữ được trong lần mở hiện tại.'}
+ }
+ function mode(next){
+  if(next==='adjust'&&!state.items[chosen])next='shelf'
+  page=next
+  for(const b of panels){
+   b.disabled=b.dataset.page==='adjust'&&chosen<0
+   b.setAttribute('aria-pressed',String(b.dataset.page===page))
+   get('.'+b.dataset.page).hidden=b.dataset.page!==page
+  }
+  if(page==='adjust'){
+   const p=state.items[chosen]
+   get('.focusName').textContent=title(p)
+   for(const s of all('[data-prop]'))s.value=p[s.dataset.prop]??(s.dataset.prop==='size'?11:0)
+  }
+  selectTool(-1)
+  nodes.forEach(({el},i)=>el.classList.toggle('editing',i===chosen&&page==='adjust'))
+ }
+ function selectTool(k){
+  tool=k
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===k)))
   canvas.style.cursor=k<0?'':'crosshair'
+  tip.textContent=k>=0?charmsArt[k][0]+' · Chạm lên cành để treo.':page==='adjust'?'Kéo món đã chọn đến vị trí mới.':page==='settings'?'Thay từng phần hoặc chọn cây trống để bắt đầu lại.':'Kéo đồ lên cây. Chạm vào món đã treo để chỉnh hoặc gỡ.'
  }
  function project(a){
   angle=a
-  rendered.forEach(({el,p})=>{
+  nodes.forEach(({el,p},i)=>{
    const z=Math.cos(a+p.a)
-   el.hidden=z<0
+   el.hidden=z<.025
    el.style.left=(50+Math.sin(a+p.a)*p.r/6)+'%'
    el.style.top=(p.y+(z-p.z)*p.r*.108)/7.6+'%'
-   el.style.transform='translate(-50%,-50%) scale('+(.72+.28*z)+')'
+   el.style.transform='translate(-50%,-50%) scale('+(.74+.26*z)+')'
+   el.style.zIndex=String(2+Math.round(z*10))
   })
  }
- function refresh(){
-  rendered.forEach(({el})=>el.remove())
-  rendered=objects.map((p,i)=>{
+ function styleItem(el,p){
+  el.style.width=(p.size||11)+'%'
+  const icon=el.querySelector('img')
+  icon.style.transform='rotate('+(p.tilt||0)+'deg)'
+  icon.style.filter='hue-rotate('+(p.hue||0)+'deg)'
+ }
+ function historyUI(){get('.undo').disabled=!past.length;get('.redo').disabled=!future.length}
+ function record(old){
+  past.push(old);if(past.length>50)past.shift();future=[];historyUI()
+ }
+ function apply(fn,next=page,id=chosen){
+  record(clone());fn();chosen=id;beforeEdit=null;refresh(next);persist()
+ }
+ function refresh(next){
+  nodes.forEach(({el})=>el.remove())
+  nodes=state.items.map((p,i)=>{
    const el=document.createElement('button')
-   el.className='hanging';el.ariaLabel='Gỡ '+charmsArt[p.k][0];el.title=el.ariaLabel
-   el.innerHTML='<img draggable="false" alt="" src="'+charmsArt[p.k][1]+'">'
-   el.onclick=e=>{if(selected>=0)place(selected,e.clientX,e.clientY);else{commit(objects.filter((_,n)=>n!==i));tone(390);tip.textContent='Đã gỡ '+charmsArt[p.k][0].toLowerCase()+'.'}}
-   root.append(el);return {p,el}
+   el.className='hanging'+(p.src?' portrait':'')
+   el.ariaLabel='Chỉnh '+title(p)+' '+(i+1);el.title='Chỉnh '+title(p)
+   const image=document.createElement('img');image.alt='';image.src=art(p);image.draggable=false;el.append(image)
+   root.append(el);styleItem(el,p)
+   gesture(el,()=>{if(tool>=0)return add({k:tool},...center(el))
+    chosen=i;mode('adjust');tone(392*2**((i%12)/12),.7,.065)
+   },(x,y)=>move(i,x,y))
+   el.onkeydown=e=>{if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();drop(i)}}
+   return {el,p}
   })
-  project(angle);undo.disabled=!history.length;clear.disabled=!objects.length
+  project(angle)
+  star.hidden=state.top===3
+  star.innerHTML=state.top===0?starArt:state.top===3?'':'<img draggable="false" alt="" src="'+charmsArt[state.top===1?0:3][1]+'">'
+  all('.under img').forEach((im,i)=>im.hidden=!state.gifts[i])
+  all('[data-present]').forEach((b,i)=>b.setAttribute('aria-pressed',String(state.gifts[i])))
+  all('[data-opt]').forEach(s=>s.value=state[s.dataset.opt])
+  mode(next);historyUI();redraw()
  }
- function commit(list,keep=true){
-  if(keep){history.push(objects);if(history.length>60)history.shift()}
-  objects=S.decorations=list;S.treeAngle=angle;save();choose(-1);refresh()
- }
- function place(k,X,Y){
+ function coordinates(X,Y){
   const box=canvas.getBoundingClientRect(),x=600*(X-box.left)/box.width-300,y=760*(Y-box.top)/box.height,r=28+215*(y-77)/590
-  if(y<113||y>655||Math.abs(x)>r+18){tip.textContent='Chọn chỗ gần tán lá hơn nhé!';return}
-  const a=Math.asin(Math.max(-.97,Math.min(.97,x/r)))
-  const list=objects.filter(p=>Math.cos(p.a+angle)<0||Math.hypot(Math.sin(p.a+angle)*p.r-x,p.y-y)>33)
-  if(list.length>=40){choose(-1);tip.textContent='Cây đã đầy. Chạm vào một món để gỡ nhé!';return}
-  commit([...list,{k,a:a-angle,r,y,z:Math.cos(a)}])
-  tip.textContent='Đã treo '+objects.length+' món · Chạm vào món đã treo để gỡ.'
-  bell(350+55*k);for(let i=0;i<22;i++)spark(X,Y,rand()*5-2.5,rand()*5-3,'#ffe390',32,2)
-  if(!reduced)rendered.at(-1).el.querySelector('img').animate([{transform:'scale(.45) rotate(-30deg)'},{transform:'scale(1.24) rotate(15deg)'},{transform:'none'}],{duration:480})
+  if(y<106||y>666||Math.abs(x)>r+18){tip.textContent='Thả món vào phần tán lá nhé!';return null}
+  const a=Math.asin(Math.max(-.98,Math.min(.98,x/r)))
+  return {a:a-angle,r,y,z:Math.cos(a)}
  }
- function cancel(){ghost?.remove();held=ghost=null}
- buttons.forEach((b,k)=>{
-  b.onpointerdown=e=>{if(!e.isPrimary)return;cancel();dragged=false;b.setPointerCapture(e.pointerId);held=[e.clientX,e.clientY]}
-  b.onpointermove=e=>{
-   if(!held||!b.hasPointerCapture(e.pointerId))return
-   if(!ghost&&Math.hypot(e.clientX-held[0],e.clientY-held[1])>6){
-    dragged=true;choose(k);ghost=b.querySelector('img').cloneNode();ghost.className='dragCharm';document.body.append(ghost)
+ function add(item,x,y){
+  let spot=coordinates(x,y)
+  if(!spot)return
+  if(state.items.length>=150){tip.textContent='Đã đủ 150 món. Gỡ bớt một món nhé.';return}
+  apply(()=>state.items.push({size:11,...item,...spot}),'adjust',state.items.length)
+  bell(420);for(let i=0;i<14;i++)spark(x,y,rand()*5-2.5,rand()*5-3,'#ffdc85',30,2)
+ }
+ function move(i,x,y){
+  const spot=coordinates(x,y)
+  if(spot)apply(()=>Object.assign(state.items[i],spot),'adjust',i)
+ }
+ function drop(i){apply(()=>state.items.splice(i,1),'shelf',-1);tone(330)}
+ const center=el=>{let b=el.getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2]}
+ function cancel(){ghost?.remove();ghost=null}
+ function gesture(el,tap,release){
+  let start=null,moved=false
+  el.onpointerdown=e=>{
+   if(!e.isPrimary||e.button!==0)return
+   cancel();moved=false;start=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId)
+  }
+  el.onpointermove=e=>{
+   if(!start||!el.hasPointerCapture(e.pointerId))return
+   if(!ghost&&Math.hypot(e.clientX-start[0],e.clientY-start[1])>6){
+    moved=true;ghost=el.querySelector('img').cloneNode();ghost.className='dragCharm';ghost.style.transform='translate(-50%,-50%)';document.body.append(ghost)
    }
    if(ghost){ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px'}
   }
-  b.onpointerup=e=>{if(ghost)place(k,e.clientX,e.clientY);cancel()}
-  b.onpointercancel=cancel
-  b.onclick=e=>{if(!dragged||!e.detail)choose(selected===k?-1:k);dragged=false}
+  el.onpointerup=e=>{if(!start)return;start=null;cancel();if(moved)release(e.clientX,e.clientY)}
+  el.onpointercancel=()=>{start=null;cancel()}
+  el.onclick=e=>{if(!moved||!e.detail)tap();moved=false}
+ }
+ buttons.forEach((b,k)=>gesture(b,()=>selectTool(tool===k?-1:k),(x,y)=>add({k},x,y)))
+ panels.forEach(b=>b.onclick=()=>mode(b.dataset.page))
+ all('[data-opt]').forEach(s=>s.onchange=()=>apply(()=>state[s.dataset.opt]=Number(s.value)))
+ all('[data-present]').forEach((b,i)=>b.onclick=()=>apply(()=>state.gifts[i]=!state.gifts[i]))
+ all('[data-prop]').forEach(s=>{
+  s.oninput=()=>{
+   if(chosen<0)return
+   beforeEdit||=clone()
+   const p=state.items[chosen];p[s.dataset.prop]=Number(s.value);styleItem(nodes[chosen].el,p)
+  }
+  s.onchange=()=>{if(beforeEdit){record(beforeEdit);beforeEdit=null;persist()}}
  })
- undo.onclick=()=>{if(history.length)commit(history.pop(),false)}
- clear.onclick=()=>{if(objects.length)commit([])}
- choose(-1);refresh()
- return {project,cancel,tap(e){if(selected<0)return false;place(selected,e.clientX,e.clientY);return true},get angle(){return angle}}
+ get('.removeItem').onclick=()=>drop(chosen)
+ get('.copyItem').onclick=()=>{
+  const p=state.items[chosen]
+  if(p.src&&JSON.stringify(state).length+p.src.length>1900000){tip.textContent='Hãy gỡ bớt ảnh trước khi nhân đôi.';return}
+  if(state.items.length>=150){tip.textContent='Đã đủ 150 món.';return}
+  const a=Math.asin(Math.sin(p.a+angle)),offset=a>0?-.55:.55
+  apply(()=>state.items.push({...p,a:a+offset-angle}),'adjust',state.items.length)
+ }
+ get('.clearTree').onclick=()=>apply(()=>{state={...base(),leaves:state.leaves,top:3,rows:0,gifts:[false,false,false],items:[]}},'shelf',-1)
+ get('.defaults').onclick=()=>apply(()=>{state={...base(),items:factory()}},'settings',-1)
+ function rewind(from,to){
+  if(!from.length)return
+  to.push(clone());state=from.pop();chosen=-1;beforeEdit=null;refresh(page==='adjust'?'shelf':page);persist()
+ }
+ get('.undo').onclick=()=>rewind(past,future)
+ get('.redo').onclick=()=>rewind(future,past)
+ const photo=get('.localPhoto')
+ get('.import').onclick=()=>photo.click()
+ photo.onchange=async()=>{
+  const file=photo.files[0];photo.value=''
+  if(!file)return
+  const url=URL.createObjectURL(file)
+  try{
+   const image=new Image();image.src=url;await image.decode()
+   if(!canvas.isConnected)return
+   const c=document.createElement('canvas');c.width=c.height=256
+   let size=Math.min(image.naturalWidth,image.naturalHeight)
+   c.getContext('2d').drawImage(image,(image.naturalWidth-size)/2,(image.naturalHeight-size)/2,size,size,0,0,256,256)
+   const src=c.toDataURL('image/webp',.85)
+   if(JSON.stringify(state).length+src.length>1900000){tip.textContent='Hãy gỡ bớt ảnh trước khi thêm ảnh mới.';return}
+   add({src,size:17},...center(canvas))
+  }catch{tip.textContent='Không đọc được ảnh. Thử ảnh JPG hoặc PNG nhé.'}
+  finally{URL.revokeObjectURL(url)}
+ }
+ refresh('shelf')
+ return {project,cancel,get angle(){return angle},get config(){return state},
+  tap(e){if(tool>=0)add({k:tool},e.clientX,e.clientY);else{chosen=-1;mode('shelf')}},
+  palette(){apply(()=>{state.theme=(state.theme+1)%3;state.rows||=5});bell(440);return ['Nắng vàng','Băng xanh','Kẹo ngọt'][state.theme]}}
 }
-
 let fir=null,stage='off',showId=0
 function square(){
  stage='off'
- main.innerHTML='<section class="plaza">'+wardrobe()+'<div class="treeStage"><canvas tabindex="0" aria-label="Cây thông. Kéo ngang hoặc dùng phím mũi tên để xoay, chạm quả châu để chơi nhạc."></canvas><button id="topStar" aria-label="Thắp sáng cây thông" onclick="ignite()"><svg viewBox="0 0 100 100"><path d="M50 3L63 34 98 38 71 61 80 95 50 76 20 95 29 61 2 38 37 34Z" fill="#ffd063"/><path fill="#fff4ba" d="M50 3V51L37 34ZM98 38L50 51 63 34ZM80 95L50 51 71 61ZM20 95L50 51 50 76ZM2 38L50 51 29 61Z"/></svg></button><div class="under">'+pic('g1')+pic('g0')+pic('g2')+'</div></div><div class="treeControls"><h2>Chạm sao, thắp sáng cây thông</h2><div>Kéo để xoay cây · Chạm quả châu để đổi màu và chơi nhạc</div></div></section>'
+ main.innerHTML='<section class="plaza">'+wardrobe()+'<div class="treeStage"><canvas tabindex="0" aria-label="Cây thông. Kéo ngang hoặc dùng phím mũi tên để xoay, chọn đồ trang trí để chỉnh sửa."></canvas><button id="topStar" aria-label="Thắp sáng cây thông" onclick="ignite()"><svg viewBox="0 0 100 100"><path d="M50 3L63 34 98 38 71 61 80 95 50 76 20 95 29 61 2 38 37 34Z" fill="#ffd063"/><path fill="#fff4ba" d="M50 3V51L37 34ZM98 38L50 51 63 34ZM80 95L50 51 71 61ZM20 95L50 51 50 76ZM2 38L50 51 29 61Z"/></svg></button><div class="under">'+pic('g1')+pic('g0')+pic('g2')+'</div></div><div class="treeControls"><h2>Cây thông của bạn</h2><div class="treeActions"><button class="palette" onclick="fir.rotate()">Xoay cây</button><button class="primary" onclick="ignite()">Thắp sáng ✦</button></div></div></section>'
  fir=growFir($('.treeStage canvas'))
 }
 function ignite(){
@@ -250,14 +379,14 @@ function celebrate(){
  $('.treeControls').innerHTML='<h2>Merry Christmas · '+D.year+'</h2><div class="treeActions">'+btn('Đổi màu đèn','changeLights()','palette')+btn('Nhận thiệp →','treeMessage()')+'</div>'
  if(D.voice&&S.sound){voice=new Audio(D.voice);voice.play().catch(()=>{})}
 }
-function changeLights(){let theme=fir.palette();$('.palette').textContent='Đèn · '+theme;burst(W*.73,H*.3,2)}
+function changeLights(){fir.palette();burst(W*.73,H*.3,2)}
 function treeMessage(){
  modal('<small>ĐẠI GIA ĐÌNH '+D.team+'</small><h2>Một mùa đông có nhau</h2><p>Có thể chúng ta không cùng lớn lên…<br>Nhưng thật may mắn vì đã cùng nhau đi qua một phần thanh xuân.</p><p>Chúc cho những ngày tháng sau này, dù có đi đâu, làm gì, chúng ta vẫn luôn nhớ đến nhau bằng những điều thật đẹp.</p><i>Together, We Make Winter Warmer.</i><br>'+btn('Mở thiệp của mình','go(8)'))
 }
 function end(){
  main.innerHTML='<section class="paper final"><small>ĐVP　✦　'+D.year+'</small><h2>Merry Christmas,<br>'+nameOf()+'!</h2><p>'+D.card.join('</p><p>')+'</p><i>With love, '+D.team+'</i><br>'+btn('Lưu thiệp PNG','downloadCard(false)')+btn('Chia sẻ','shareCard()')+'<div>'+btn('Xem quà','go(3)','link')+btn('Điều ước','readWish()','link')+btn('Bản đồ','atlas()','link')+'</div>'+btn('Lời nhắn cuối cùng  →','outro()','link')+btn('Chơi lại','resetAsk()','link')+'</section>';jump(bong)
 }
-function resetAsk(){modal('<h2>Bắt đầu lại?</h2><p>Tên, điều ước, đồ trang trí và tiến trình cũ sẽ được xóa khỏi trình duyệt này.</p>'+btn('Bắt đầu lại','restart()')+btn('Hủy','pop.close()','link'))}
+function resetAsk(){modal('<h2>Bắt đầu lại?</h2><p>Tên, điều ước, ảnh riêng, đồ trang trí và tiến trình cũ sẽ được xóa khỏi trình duyệt này.</p>'+btn('Bắt đầu lại','restart()')+btn('Hủy','pop.close()','link'))}
 function outro(){jump(bong);main.innerHTML='<section class="outro">'+D.ending.map((v,i)=>'<p style="animation-delay:'+i*1.4+'s">'+v+'</p>').join('')+'<p>Mùa đông có thể lạnh, nhưng thanh xuân của chúng ta thì không.</p><small>ĐỘI SINH VIÊN TÌNH NGUYỆN VĨNH PHÚC – VNU<br>Christmas '+D.year+' · Made with Love.</small><br>'+btn('Về thiệp của mình','end()')+'</section>'}
 async function makeCard(ticket){
  let cv=document.createElement('canvas'),c=cv.getContext('2d');cv.width=1080;cv.height=1920
