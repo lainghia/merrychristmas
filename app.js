@@ -75,9 +75,10 @@ function photos(i){
  const m=D.memories[i]
  return [m.photo,...(m.photos||[])].filter(Boolean).map(x=>x.includes('/')?x:img(x))
 }
-const chapter=['Big Game','Đông Ấm','Văn nghệ','Sinh hoạt Đội','Tình nguyện','Hậu trường','Ăn cùng nhau','Đời thường']
-const keepsakes=[[50,18],[34,37],[66,37],[27,57],[73,57],[17,78],[50,78],[83,78]]
+const chapter=['Big Game','Đông Ấm','Tuyển quân','Sinh hoạt Đội','Đời thường']
+const keepsakes=[[50,22],[32,45],[68,45],[24,73],[76,73]]
 function memories(){
+ if(S.memoryVersion!==2){S.picked=[];S.memoryVersion=2;save()}
  const seen=S.picked||[]
  const charms=D.memories.map((m,i)=>{
   const [x,y]=keepsakes[i]
@@ -116,8 +117,8 @@ function book(i,j=-1){
  }
  const m=D.memories[album],list=photos(album),grid=j===-1
  currentFrame=grid?-1:(j+list.length)%list.length
- const frame=k=>'<img src="'+list[k]+'" alt="'+safe(chapter[album]||m.title)+' · '+(k+1)+'" draggable="false"><span>'+(m.captions?.[k]?safe(m.captions[k]):'Kỷ niệm '+(k+1))+'</span>'
- let body=grid?'<div class="prints">'+list.map((_,k)=>'<button class="print" onclick="book(album,'+k+')" style="--k:'+k+'">'+frame(k)+'</button>').join('')+'</div><p>'+safe(m.note)+'</p>':'<figure class="print enlarged">'+frame(currentFrame)+'</figure>'
+ const frame=k=>'<img '+(grid?'loading="lazy" ':'')+'src="'+list[k]+'" alt="'+safe(chapter[album]||m.title)+' · '+(k+1)+'" draggable="false"><span>'+(m.captions?.[k]?safe(m.captions[k]):'Kỷ niệm '+(k+1))+'</span>'
+ let body=grid?'<div class="prints'+(m.realPhotos?' realPhotos':'')+'">'+list.map((_,k)=>'<button class="print" onclick="book(album,'+k+')" style="--k:'+k+'">'+frame(k)+'</button>').join('')+'</div><p>'+safe(m.note)+'</p>':'<figure class="print enlarged">'+frame(currentFrame)+'</figure>'
  const nav=grid?'Chương trình '+(album+1)+' / '+D.memories.length:'Ảnh '+(currentFrame+1)+' / '+list.length
  rustle()
  modal('<div class="scrap"><small>'+(m.date?safe(m.date)+'　·　':'')+(grid?list.length+' KHUNG HÌNH':'ĐVP　✦　'+D.year)+'</small><h2>'+safe(m.title)+'</h2>'+body+'<div class="turn"><button aria-label="Trước" onclick="turnPage(-1)">←</button><b>'+nav+'</b><button aria-label="Sau" onclick="turnPage(1)">→</button></div>'+(grid?'<div class="hint">Chạm ảnh để phóng to · Vuốt để đổi chương trình</div>':btn('Xem tất cả ảnh','book(album)','link'))+'</div>','journal')
