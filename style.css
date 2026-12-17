@@ -308,3 +308,9 @@ dialog.journal{width:min(96vw,840px);max-height:92vh;max-height:92dvh;padding:26
 @media(max-width:350px){
  .s7.glowing #back,.s7.litTree #treeCard{font-size:13px;padding:0 9px;gap:4px}
 }
+
+/* Keep the team's real group portraits intact inside the photo frames. */
+.prints.realPhotos{max-width:100%;gap:16px 18px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.realPhotos .print{rotate:0deg;align-self:start}
+.realPhotos .print img{aspect-ratio:4/3;object-fit:contain;background:#e8dfcb}
+@media(max-width:600px){.prints.realPhotos{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}}

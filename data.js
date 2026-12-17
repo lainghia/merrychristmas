@@ -66,20 +66,33 @@ const D={
     {
       "title": "Big Game 2026 – Mật lệnh Vườn Hoa",
       "photo": "",
-      "date": "",
+      "date": "25/10/2026 · Công viên Bách Thảo",
       "note": "Có những ngày chúng ta chẳng nhớ mình đã mệt như thế nào…",
       "photos": [
-        "memory0",
-        "memory1",
-        "memory2",
-        "memory3"
+        "images/memories/biggame/01.webp",
+        "images/memories/biggame/02.webp",
+        "images/memories/biggame/03.webp",
+        "images/memories/biggame/04.webp",
+        "images/memories/biggame/05.webp",
+        "images/memories/biggame/06.webp",
+        "images/memories/biggame/07.webp",
+        "images/memories/biggame/08.webp",
+        "images/memories/biggame/09.webp",
+        "images/memories/biggame/10.webp"
       ],
       "captions": [
-        "Theo dấu mật thư",
-        "Giải mã vườn hoa",
-        "Cú nhảy về đích",
-        "Bữa trưa dưới tán cây"
-      ]
+        "Đội xanh trên đường đua",
+        "Những chiếc nơ vàng",
+        "Tinh thần đội tím",
+        "Team hồng sẵn sàng",
+        "Mỗi người một sắc màu",
+        "Tiếng cười giữa Bách Thảo",
+        "Một góc hậu trường",
+        "Bộ ba vui vẻ",
+        "Những món quà nhỏ",
+        "ĐVP trong một khung hình"
+      ],
+      "realPhotos": true
     },
     {
       "title": "Đông Ấm 2026 – Gửi Nắng Đông",
@@ -87,35 +100,53 @@ const D={
       "date": "",
       "note": "Chỉ nhớ rằng hôm ấy đã cười rất nhiều.",
       "photos": [
-        "memory4",
-        "memory5",
-        "memory6",
-        "memory7"
+        "images/memories/dongam/01.webp",
+        "images/memories/dongam/02.webp",
+        "images/memories/dongam/03.webp",
+        "images/memories/dongam/04.webp",
+        "images/memories/dongam/05.webp",
+        "images/memories/dongam/06.webp",
+        "images/memories/dongam/07.webp",
+        "images/memories/dongam/08.webp",
+        "images/memories/dongam/09.webp"
       ],
       "captions": [
-        "Gói một chút ấm",
-        "Lên đường thôi!",
-        "Quà đến tay em",
-        "Những mặt trời nhỏ"
-      ]
+        "Màu áo xanh của mùa đông",
+        "Những nụ cười nhỏ",
+        "Một buổi gặp gỡ ấm áp",
+        "Cùng nhau gửi nắng",
+        "Những người bạn áo xanh",
+        "Một khung hình đáng nhớ",
+        "Khoảnh khắc đồng đội",
+        "Cả nhà cùng lưu kỷ niệm",
+        "Gửi nắng đông"
+      ],
+      "realPhotos": true
     },
     {
-      "title": "Những buổi tập văn nghệ",
-      "photo": "",
+      "title": "Tuyển quân",
       "date": "",
-      "note": "Có những người từng là người lạ…",
+      "note": "Từ những lần gặp gỡ đầu tiên, chúng mình có thêm những người bạn và một mái nhà chung.",
+      "photo": "",
       "photos": [
-        "memory8",
-        "memory9",
-        "memory10",
-        "memory11"
+        "images/memories/recruit/01.webp",
+        "images/memories/recruit/02.webp",
+        "images/memories/recruit/03.webp",
+        "images/memories/recruit/04.webp",
+        "images/memories/recruit/05.webp",
+        "images/memories/recruit/06.webp",
+        "images/memories/recruit/07.webp"
       ],
       "captions": [
-        "Trước giờ tập",
-        "Một, hai, ba, bốn…",
-        "Hát bên nhau",
-        "Lời chào cuối"
-      ]
+        "Những ngày tuyển thành viên",
+        "Lần đầu gặp gỡ",
+        "Trò chơi làm quen",
+        "Cùng lắng nghe",
+        "Một cuộc trò chuyện",
+        "Những câu chuyện đầu tiên",
+        "Nụ cười ngày gặp mặt"
+      ],
+      "realPhotos": true
     },
     {
       "title": "Những buổi sinh hoạt Đội",
@@ -123,71 +154,22 @@ const D={
       "date": "",
       "note": "Rồi một ngày lại trở thành những người mà chúng ta luôn mong được gặp.",
       "photos": [
-        "memory12",
-        "memory13",
-        "memory14",
-        "memory15"
+        "images/memories/team/01.webp",
+        "images/memories/team/02.webp",
+        "images/memories/team/03.webp",
+        "images/memories/team/04.webp",
+        "images/memories/team/05.webp",
+        "images/memories/team/06.webp"
       ],
       "captions": [
-        "Chung một bàn tay",
-        "Cả đội góp ý",
-        "Vòng tròn tiếng cười",
-        "Hẹn mùa đông tới"
-      ]
-    },
-    {
-      "title": "Những chuyến đi tình nguyện",
-      "photo": "",
-      "date": "",
-      "note": "Có những khoảnh khắc khi ấy tưởng chừng rất bình thường…",
-      "photos": [
-        "memory16",
-        "memory17",
-        "memory18",
-        "memory19"
+        "Một buổi tối cùng cả Đội",
+        "Những trò chơi gắn kết",
+        "Vòng tròn của chúng mình",
+        "Cùng nhau dưới bầu trời",
+        "Tiếng đàn và những câu chuyện",
+        "Một tấm ảnh sau buổi sinh hoạt"
       ],
-      "captions": [
-        "Chuyến xe sớm",
-        "Qua cầu",
-        "Tô màu sân trường",
-        "Đường về có nhau"
-      ]
-    },
-    {
-      "title": "Những khoảnh khắc hậu trường",
-      "photo": "",
-      "date": "",
-      "note": "Nhưng sau này lại trở thành những điều mà chúng ta muốn quay về nhất.",
-      "photos": [
-        "memory20",
-        "memory21",
-        "memory22",
-        "memory23"
-      ],
-      "captions": [
-        "Sau ống kính",
-        "Từng nét cọ",
-        "Gỡ rối dây đèn",
-        "Sau cánh gà"
-      ]
-    },
-    {
-      "title": "Những lần cùng nhau đi ăn",
-      "photo": "",
-      "date": "",
-      "note": "Cảm ơn vì thanh xuân này có chúng ta.",
-      "photos": [
-        "memory24",
-        "memory25",
-        "memory26",
-        "memory27"
-      ],
-      "captions": [
-        "Một góc phố quen",
-        "Chờ lẩu sôi",
-        "Cụng ly nào!",
-        "Xiên nướng đêm đông"
-      ]
+      "realPhotos": true
     },
     {
       "title": "Những bức ảnh đời thường",
@@ -195,17 +177,26 @@ const D={
       "date": "",
       "note": "Cảm ơn vì thanh xuân này có chúng ta.",
       "photos": [
-        "memory28",
-        "memory29",
-        "memory30",
-        "memory31"
+        "images/memories/daily/01.webp",
+        "images/memories/daily/02.webp",
+        "images/memories/daily/03.webp",
+        "images/memories/daily/04.webp",
+        "images/memories/daily/05.webp",
+        "images/memories/daily/06.webp",
+        "images/memories/daily/07.webp",
+        "images/memories/daily/08.webp"
       ],
       "captions": [
-        "Đạp xe ven hồ",
-        "Chung một chiếc ô",
-        "Chạy hạn nộp bài",
-        "Pháo hoa trên phố"
-      ]
+        "Một buổi tối cùng nhau",
+        "Những trò chơi ngày ấy",
+        "Đồng đội hết mình",
+        "Vòng tròn áo xanh",
+        "Gặp nhau khi trời đã tối",
+        "Bữa ăn đông đủ",
+        "Chuyện trò quanh bàn",
+        "Một ngày đáng nhớ"
+      ],
+      "realPhotos": true
     }
   ],
   "talk": [
