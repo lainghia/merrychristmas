@@ -420,7 +420,7 @@ function resetAsk(){modal('<h2>Bắt đầu lại?</h2><p>Tên, điều ước, 
 function outro(){jump(bong);main.innerHTML='<section class="outro">'+D.ending.map((v,i)=>'<p style="animation-delay:'+i*1.4+'s">'+v+'</p>').join('')+'<p>Mùa đông có thể lạnh, nhưng thanh xuân của chúng ta thì không.</p><small>ĐỘI SINH VIÊN TÌNH NGUYỆN VĨNH PHÚC – VNU<br>Christmas '+D.year+' · Made with Love.</small><br>'+btn('Về thiệp của mình','end()')+'</section>'}
 async function makeCard(ticket){
  let cv=document.createElement('canvas'),c=cv.getContext('2d');cv.width=1080;cv.height=1920
- let a=new Image();a.src=img(ticket?'pine':'village');await a.decode();await document.fonts.ready
+ let a=new Image();a.src=img(ticket?'pine':'village');await a.decode();await Promise.all([document.fonts.load("400 68px Display", "Vé vàng Nguyễn Đỗ"),document.fonts.load("400 44px Body", "Đội Sinh viên Tình nguyện Vĩnh Phúc"),document.fonts.load("italic 400 44px Display", "ĐVP")]);await document.fonts.ready
  c.drawImage(a,(a.width-a.height*9/16)/2,0,a.height*9/16,a.height,0,0,1080,1920)
  c.fillStyle=ticket?'#ffe2a1':'#fff4df';c.fillRect(74,320,932,1220);c.strokeStyle='#b88b45';c.lineWidth=4;c.strokeRect(96,342,888,1176)
  c.textAlign='center';c.fillStyle='#8b1e2b';c.font='68px Display,serif';c.fillText(ticket?'Vé vàng '+(+D.year+1):'Merry Christmas!',540,510,840)
@@ -444,6 +444,7 @@ document.onpointermove=e=>{if(reduced||e.pointerType==='touch')return;spark(e.cl
 async function boot(){
  soundUI();let done=0,old=S.n,returning=old>1||S.name
  await Promise.all(['village','mail','bong','toy5'].map(async n=>{let a=new Image();a.src=img(n);await a.decode().catch(()=>{});$('#load div').innerHTML=dots(++done,4);$('#load p').textContent=['','Đang gói ghém những yêu thương…','Đang gọi ông già Noel…','Sắp xong rồi…','Mọi thứ đã sẵn sàng!'][done]}))
+ await Promise.allSettled([document.fonts.load('400 26px Display','Giáng sinh cùng nhau'),document.fonts.load('700 16px Body','Đội Sinh viên Tình nguyện'),document.fonts.load('400 17px Body','Tiếng Việt')]);
  $('#load').remove();requestAnimationFrame(frame);go(old)
  if(returning)modal('<h2>Ơ, '+nameOf()+' quay lại rồi à?</h2><p>Bông nhớ bạn lắm đấy!</p>'+btn('Tiếp tục','pop.close()')+btn('Chơi lại','resetAsk()','link'))
 }
