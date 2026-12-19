@@ -37,9 +37,19 @@ async function loadMusic(player){
  }
  for(let i=0;i<18;i++){
   const url='music/noel-'+String(i).padStart(2,'0')+'.bin'
-  const response=await fetch(url)
-  if(!response.ok)throw Error(url)
-  const part=await response.arrayBuffer()
+  let part
+  for(let attempt=0;!part;attempt++){
+   try{
+    const response=await fetch(url+'?v=2-'+attempt)
+    if(!response.ok)throw Error('HTTP '+response.status)
+    const bytes=await response.arrayBuffer()
+    if(bytes.byteLength!==(i===17?282900:1500000))throw Error('Incomplete audio')
+    part=bytes
+   }catch(err){
+    console.warn('Retrying music',i,err.message)
+    await new Promise(resolve=>setTimeout(resolve,Math.min(8000,500*2**attempt)))
+   }
+  }
   parts.push(part)
   if(buffer){
    try{
@@ -52,8 +62,9 @@ async function loadMusic(player){
   }
  }
  if(buffer){
-  try{stream.endOfStream();return}catch{}
+  try{stream.endOfStream();console.info('Music ready',player.duration);return}catch{}
  }
+ console.info('Music ready',parts.length)
  player.src=URL.createObjectURL(new Blob(parts,{type:'audio/mpeg'}))
  if(S.sound&&!document.hidden)player.play().catch(()=>{})
 }
