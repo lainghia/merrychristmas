@@ -25,25 +25,52 @@ function rustle(v=.05,d=.3){
  let o=ac.createBufferSource();o.buffer=n;o.connect(out);o.start()
 }
 function bell(f=660){[1,1.25,1.5,2].forEach((x,i)=>tone(x*f,1,.046,.099*i))}
+async function loadMusic(player){
+ const parts=[]
+ const stream=window.MediaSource?.isTypeSupported('audio/mpeg') ? new MediaSource() : null
+ let buffer
+ if(stream){
+  const ready=new Promise(resolve=>stream.addEventListener('sourceopen',resolve,{once:true}))
+  player.src=URL.createObjectURL(stream)
+  await ready
+  try{buffer=stream.addSourceBuffer('audio/mpeg')}catch{}
+ }
+ for(let i=0;i<18;i++){
+  const url='music/noel-'+String(i).padStart(2,'0')+'.bin'
+  const response=await fetch(url)
+  if(!response.ok)throw Error(url)
+  const part=await response.arrayBuffer()
+  parts.push(part)
+  if(buffer){
+   try{
+    await new Promise((resolve,reject)=>{
+     buffer.onupdateend=resolve
+     buffer.onerror=reject
+     buffer.appendBuffer(part)
+    })
+   }catch{buffer=null}
+  }
+ }
+ if(buffer){
+  try{stream.endOfStream();return}catch{}
+ }
+ player.src=URL.createObjectURL(new Blob(parts,{type:'audio/mpeg'}))
+ if(S.sound&&!document.hidden)player.play().catch(()=>{})
+}
 function score(){
- if(!ac)return
- clearInterval(beat);track?.pause()
- if(bus)bus.gain.setTargetAtTime(0,ac.currentTime,.3)
- bus=ac.createGain();bus.connect(out);bus.gain.value=0;bus.gain.setTargetAtTime(1,ac.currentTime,.4)
- if(D.music[S.n]){track=new Audio(D.music[S.n]);track.loop=true;track.volume=.35;if(S.sound)track.play().catch(()=>{});return}track=null
- let n=S.n,k=0,notes=[0,4,7,11,9,7,4,2,0,2,5,9,7,4,2,-1],speed=[0,420,570,310,440,650,790,355,620][n]
- beat=setInterval(()=>{
- if(!S.sound||document.hidden)return
- let f=261.63*2**(notes[(k+2*n)%16]/12)
- tone(f,n===6?4:1.6,.046,0,'sine',f,bus);tone(f*2,1,.015,.01,'sine',f*2,bus)
- if(k%4===0){let root=[130.81,110,87.31,98][(k/4)%4];tone(root,2.8,.04,0,'triangle',root,bus);tone(root*1.5,2,.025,.1,'sine',root*1.5,bus)}
- if(n===3&&rand()<.5)rustle(.018,.09)
- k++},speed)
+ if(!ac||!S.sound||document.hidden)return
+ if(!track){
+  track=new Audio()
+  loadMusic(track).catch(err=>{console.warn('Music unavailable',err);track=null})
+  track.loop=true
+  track.volume=.35
+ }
+ if(track.paused)track.play().catch(()=>{})
 }
 function audio(){
  if(!S.sound)return
- if(!ac){let A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A;out=ac.createGain();out.connect(ac.destination);score()}
- ac.resume();out.gain.value=1
+ if(!ac){let A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A;out=ac.createGain();out.connect(ac.destination)}
+ ac.resume();out.gain.value=1;score()
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden){ac?.suspend();track?.pause()}else if(S.sound){ac?.resume();track?.play().catch(()=>{})}})
 const canvas=$('#air'),ctx=canvas.getContext('2d'),flakes=Array.from({length:innerWidth<700?68:155},()=>[rand(),rand(),rand()**2]),parts=[]
